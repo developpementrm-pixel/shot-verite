@@ -166,8 +166,8 @@
   <div class="container">
 
     <div class="lang-switch">
-      <a class="lang-btn active" onclick="setLang('fr')">🇫🇷 Français</a>
-      <a class="lang-btn" onclick="setLang('en')">🇬🇧 English</a>
+      <a class="lang-btn active" onclick="setLang('fr', this)">🇫🇷 Français</a>
+      <a class="lang-btn" onclick="setLang('en', this)">🇬🇧 English</a>
     </div>
 
     <!-- 1. Introduction -->
@@ -325,11 +325,11 @@
   </div>
 
   <script>
-    function setLang(lang) {
+    function setLang(lang, btn) {
       document.querySelectorAll('[data-fr]').forEach(el => el.style.display = lang === 'fr' ? '' : 'none');
       document.querySelectorAll('[data-en]').forEach(el => el.style.display = lang === 'en' ? '' : 'none');
-      document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
-      event.target.classList.add('active');
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
     }
     // Init FR
     document.querySelectorAll('[data-en]').forEach(el => el.style.display = 'none');
