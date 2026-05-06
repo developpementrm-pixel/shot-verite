@@ -1,9 +1,335 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head><meta charset="UTF-8"><title>Shot & Vérité</title></head>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shot & Vérité — Le jeu à boire ultime</title>
+  <meta name="description" content="Shot & Vérité : le jeu à boire pour soirées entre amis. 6 modes de jeu, des centaines de questions et défis. Disponible sur Google Play.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --noir: #0E0E1A;
+      --noir-card: #1A1A2E;
+      --rouge: #C0392B;
+      --or: #F0B429;
+      --or-clair: #FFD95A;
+      --texte: #F5F0E8;
+      --texte-doux: #B0A898;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--noir);
+      color: var(--texte);
+      font-family: 'DM Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .star {
+      position: absolute; border-radius: 50%; background: white;
+      animation: twinkle var(--d, 3s) var(--delay, 0s) infinite alternate;
+    }
+    @keyframes twinkle {
+      from { opacity: 0.08; }
+      to { opacity: 0.85; }
+    }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; padding: 2rem;
+      position: relative; overflow: hidden; z-index: 1;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 0%, rgba(192,57,43,0.38) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 35% at 80% 85%, rgba(240,180,41,0.1) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(240,180,41,0.12);
+      border: 1px solid rgba(240,180,41,0.35);
+      color: var(--or); font-size: 0.72rem; font-weight: 500;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      padding: 0.35rem 1.1rem; border-radius: 999px;
+      margin-bottom: 1.4rem;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .flame {
+      font-size: 4.5rem; display: block; margin-bottom: 0.6rem;
+      animation: float 3s ease-in-out infinite, fadeUp 0.4s ease both;
+    }
+
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3.5rem, 10vw, 8rem);
+      font-weight: 900; line-height: 0.95; letter-spacing: -0.02em;
+      animation: fadeUp 0.6s 0.1s ease both;
+    }
+    .hero h1 span {
+      display: block;
+      background: linear-gradient(135deg, var(--or) 0%, var(--or-clair) 50%, var(--or) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+      color: var(--texte-doux); max-width: 460px;
+      margin: 1.2rem auto 0; line-height: 1.65; font-weight: 300;
+      animation: fadeUp 0.6s 0.2s ease both;
+    }
+
+    .hero-cta { margin-top: 2rem; animation: fadeUp 0.6s 0.3s ease both; }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      background: linear-gradient(135deg, var(--rouge) 0%, #96281B 100%);
+      color: white; font-family: 'DM Sans', sans-serif;
+      font-size: 1rem; font-weight: 500;
+      padding: 1rem 2.2rem; border-radius: 12px; text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 8px 32px rgba(192,57,43,0.4);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 44px rgba(192,57,43,0.6); }
+    .btn-primary svg { width: 20px; height: 20px; }
+
+    /* MOSAÏQUE */
+    .modes-section {
+      padding: 5rem 1.5rem;
+      max-width: 860px; margin: 0 auto;
+      position: relative; z-index: 1;
+    }
+
+    .section-label {
+      font-size: 0.72rem; font-weight: 500;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--or); margin-bottom: 0.6rem; text-align: center;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 700; text-align: center; margin-bottom: 2.2rem;
+    }
+
+    .mosaic {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 13px;
+    }
+
+    .tile {
+      border-radius: 20px;
+      padding: 1.6rem 1.4rem;
+      position: relative; overflow: hidden;
+      transition: transform 0.25s, box-shadow 0.25s;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .tile:hover { transform: translateY(-5px) scale(1.01); }
+
+    .tile-red    { background: linear-gradient(145deg, #FF4757 0%, #C0392B 100%); box-shadow: 0 8px 32px rgba(255,71,87,0.25); }
+    .tile-orange { background: linear-gradient(145deg, #FF6348 0%, #c44000 100%); box-shadow: 0 8px 32px rgba(255,99,72,0.25); }
+    .tile-purple { background: linear-gradient(145deg, #A855F7 0%, #7c3aed 100%); box-shadow: 0 8px 32px rgba(168,85,247,0.25); }
+    .tile-blue   { background: linear-gradient(145deg, #3B82F6 0%, #1d4ed8 100%); box-shadow: 0 8px 32px rgba(59,130,246,0.25); }
+    .tile-green  { background: linear-gradient(145deg, #10B981 0%, #047857 100%); box-shadow: 0 8px 32px rgba(16,185,129,0.25); }
+    .tile-amber  { background: linear-gradient(145deg, #F59E0B 0%, #b45309 100%); box-shadow: 0 8px 32px rgba(245,158,11,0.25); }
+
+    .tile-lock {
+      position: absolute; top: 1rem; right: 1rem;
+      font-size: 1rem; opacity: 0.85;
+    }
+
+    .tile-emoji {
+      font-size: 2.8rem; display: block; margin-bottom: 0.6rem;
+      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.35));
+    }
+
+    .tile-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem; font-weight: 700;
+      color: white; margin-bottom: 0.35rem;
+    }
+
+    .tile-desc {
+      font-size: 0.8rem; color: rgba(255,255,255,0.72);
+      line-height: 1.5; white-space: pre-line;
+    }
+
+    .tile-players {
+      margin-top: 0.9rem; font-size: 0.68rem; font-weight: 500;
+      color: rgba(255,255,255,0.55); letter-spacing: 0.04em;
+    }
+
+    /* DOWNLOAD */
+    .download-section {
+      padding: 7rem 2rem; text-align: center;
+      position: relative; z-index: 1; overflow: hidden;
+    }
+    .download-section::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 70% 50% at 50% 100%, rgba(192,57,43,0.18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .download-section h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 700; margin-bottom: 0.8rem;
+    }
+    .download-section > p { color: var(--texte-doux); margin-bottom: 2.2rem; font-size: 1.05rem; }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding: 2rem; text-align: center;
+      color: var(--texte-doux); font-size: 0.82rem;
+      position: relative; z-index: 1;
+    }
+    footer a { color: var(--or); text-decoration: none; transition: opacity 0.2s; }
+    footer a:hover { opacity: 0.7; }
+    .footer-links {
+      display: flex; justify-content: center;
+      gap: 2rem; margin-bottom: 0.8rem; flex-wrap: wrap;
+    }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+
+    @media (max-width: 480px) {
+      .mosaic { gap: 10px; }
+      .tile { padding: 1.2rem 1rem; }
+      .tile-emoji { font-size: 2.2rem; }
+      .tile-name { font-size: 1rem; }
+    }
+  </style>
+</head>
 <body>
-<h1>Shot & Vérité</h1>
-<p>Jeu à boire pour soirées entre amis.</p>
-<p><a href="privacy-policy.html">Politique de confidentialité</a></p>
+
+<div class="stars" id="stars"></div>
+
+<!-- HERO -->
+<section class="hero">
+  <span class="flame">🔥</span>
+  <div class="hero-badge">🎮 Jeu à boire · Soirées · Social</div>
+  <h1>Shot &<br><span>Vérité</span></h1>
+  <p class="hero-sub">Le jeu qui brise la glace, renforce les liens et rend vos soirées inoubliables.</p>
+  <div class="hero-cta">
+    <a href="https://play.google.com/store/apps/details?id=com.shotverite.app" class="btn-primary" target="_blank">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.18 23.76a2 2 0 0 0 2.08-.21l12.2-7.04-2.82-2.82-11.46 10.07zm-1.18-21.5v19.48l10.1-9.74L2 2.26zM19.34 10.35L16.6 8.77 13.48 12l3.13 3.13 2.76-1.6a2 2 0 0 0 0-3.18zM5.26.45a2 2 0 0 0-2.08-.21L14.57 10.3l-2.82 2.82L5.26.45z"/></svg>
+      Télécharger sur Google Play
+    </a>
+  </div>
+</section>
+
+<!-- MOSAÏQUE MODES -->
+<section class="modes-section">
+  <p class="section-label">6 modes de jeu</p>
+  <h2 class="section-title">Choisissez votre ambiance</h2>
+
+  <div class="mosaic">
+    <div class="tile tile-red">
+      <span class="tile-emoji">🔥</span>
+      <div class="tile-name">Shot & Vérité</div>
+      <div class="tile-desc">Réponds honnêtement
+ou bois un shot</div>
+      <div class="tile-players">2–8 joueurs</div>
+    </div>
+
+    <div class="tile tile-orange">
+      <span class="tile-emoji">🎯</span>
+      <div class="tile-name">Action ou Shot</div>
+      <div class="tile-desc">Réalise le défi
+ou bois un shot</div>
+      <div class="tile-players">3–8 joueurs</div>
+    </div>
+
+    <div class="tile tile-purple">
+      <span class="tile-lock">👑</span>
+      <span class="tile-emoji">🃏</span>
+      <div class="tile-name">Cartes Mystères</div>
+      <div class="tile-desc">Bonus, malus
+et pouvoirs spéciaux</div>
+      <div class="tile-players">2–16 joueurs</div>
+    </div>
+
+    <div class="tile tile-blue">
+      <span class="tile-lock">👑</span>
+      <span class="tile-emoji">🎡</span>
+      <div class="tile-name">Roue de la Fortune</div>
+      <div class="tile-desc">Shot, vérité, défi,
+bouclier…</div>
+      <div class="tile-players">2–16 joueurs</div>
+    </div>
+
+    <div class="tile tile-green">
+      <span class="tile-lock">👑</span>
+      <span class="tile-emoji">📸</span>
+      <div class="tile-name">Roulette Photo</div>
+      <div class="tile-desc">Devinez à qui
+appartient la photo</div>
+      <div class="tile-players">3–16 joueurs</div>
+    </div>
+
+    <div class="tile tile-amber">
+      <span class="tile-lock">👑</span>
+      <span class="tile-emoji">🤝</span>
+      <div class="tile-name">Mode Alliance</div>
+      <div class="tile-desc">Paires secrètes
+et missions communes</div>
+      <div class="tile-players">3–16 joueurs</div>
+    </div>
+  </div>
+</section>
+
+<!-- TÉLÉCHARGER -->
+<section class="download-section">
+  <p class="section-label">Disponible maintenant</p>
+  <h2>Prêt pour la soirée ?</h2>
+  <p>Gratuit à télécharger. Des centaines de questions et défis vous attendent.</p>
+  <a href="https://play.google.com/store/apps/details?id=com.shotverite.app" class="btn-primary" target="_blank" style="font-size:1.05rem;padding:1.1rem 2.5rem">
+    <svg viewBox="0 0 24 24" fill="currentColor" style="width:20px;height:20px"><path d="M3.18 23.76a2 2 0 0 0 2.08-.21l12.2-7.04-2.82-2.82-11.46 10.07zm-1.18-21.5v19.48l10.1-9.74L2 2.26zM19.34 10.35L16.6 8.77 13.48 12l3.13 3.13 2.76-1.6a2 2 0 0 0 0-3.18zM5.26.45a2 2 0 0 0-2.08-.21L14.57 10.3l-2.82 2.82L5.26.45z"/></svg>
+    Télécharger gratuitement
+  </a>
+  <p style="margin-top:1.2rem;font-size:0.78rem;color:var(--texte-doux)">⚠️ Application réservée aux personnes majeures. À consommer avec modération.</p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-links">
+    <a href="privacy-policy.html">Politique de confidentialité</a>
+    <a href="mentions-legales.html">Mentions légales</a>
+    <a href="mailto:developpementrm@gmail.com">Contact</a>
+    <a href="https://play.google.com/store/apps/details?id=com.shotverite.app" target="_blank">Google Play</a>
+  </div>
+  <p>© 2026 MVdéveloppement · Shot & Vérité · Tous droits réservés</p>
+</footer>
+
+<script>
+  const container = document.getElementById('stars');
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2 + 0.5;
+    s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;width:${size}px;height:${size}px;--d:${(Math.random()*3+2).toFixed(1)}s;--delay:${(Math.random()*4).toFixed(1)}s;`;
+    container.appendChild(s);
+  }
+</script>
+
 </body>
 </html>
